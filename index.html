@@ -4,6 +4,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'self' 'unsafe-inline'; img-src 'self'; object-src 'none'; base-uri 'self'"/>
 <title>GitHub Foundations 2026</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
@@ -25,7 +26,6 @@
   --pass: #15803D;
   --pass-soft: #F0FDF4;
   --shadow: 0 2px 16px rgba(0,0,0,0.07);
-  --shadow-lg: 0 8px 40px rgba(0,0,0,0.12);
   --r: 16px;
   --r-sm: 10px;
   --font-display: 'Fraunces', Georgia, serif;
@@ -171,11 +171,6 @@ body {
   font-size: 11px;
   color: var(--muted);
   margin-top: 2px;
-}
-
-.nav-badge {
-  font-size: 14px;
-  flex-shrink: 0;
 }
 
 /* ============ MAIN ============ */
@@ -415,20 +410,6 @@ body {
 }
 .step-list li p { font-size: 14px; line-height: 1.65; color: var(--text); margin: 0; padding-top: 3px; }
 .step-list .step-note { font-size: 12px; color: var(--muted); margin-top: 4px; }
-
-.code-block {
-  background: #1C1917;
-  color: #E7E5E4;
-  border-radius: var(--r-sm);
-  padding: 16px 20px;
-  font-family: 'Courier New', monospace;
-  font-size: 13px;
-  line-height: 1.6;
-  margin: 12px 0;
-  overflow-x: auto;
-}
-.code-block .comment { color: #78716C; }
-.code-block .cmd { color: #86EFAC; }
 
 /* Quiz panel */
 .quiz-panel {
@@ -743,25 +724,21 @@ button:focus-visible,
     gap: 6px;
   }
   .module-body { flex-direction: column; }
-  .lesson-panel {
-    max-width: none;
-    padding: 28px 22px;
-  }
+  .lesson-panel { max-width: none; padding: 24px; }
   .quiz-panel {
     width: 100%;
     position: relative;
     max-height: none;
     border-left: none;
     border-top: 1px solid var(--border);
-    padding: 26px 22px 36px;
+    padding: 24px;
   }
-  .module-header { padding: 28px 22px 22px; }
+  .module-header { padding: 24px; }
   #screen-welcome, #screen-complete { padding: 40px 22px; }
+  .module-preview-grid, .final-scores { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 560px) {
-  .module-preview-grid,
-  .final-scores,
   .nav-modules { grid-template-columns: 1fr; }
   .sidebar-logo,
   .sidebar-progress { padding-left: 20px; padding-right: 20px; }
@@ -770,41 +747,17 @@ button:focus-visible,
   .concept-list .term { min-width: 0; }
 }
 
-
-@media (max-width: 900px) {
-  .sidebar {
-    position: relative;
-    width: 100%;
-    min-height: auto;
-    border-right: none;
-    border-bottom: 1px solid var(--border);
-  }
-
-  .main {
-    margin-left: 0;
-  }
-
-  .module-body {
-    flex-direction: column;
-  }
-
-  .quiz-panel {
-    width: 100%;
-    max-height: none;
-    position: relative;
-    border-left: none;
-    border-top: 1px solid var(--border);
-  }
-
-  .lesson-panel,
-  .module-header {
-    padding: 24px;
-  }
-
-  .module-preview-grid,
-  .final-scores {
-    grid-template-columns: 1fr;
-  }
+.vt-signature {
+  position: fixed;
+  right: 14px;
+  bottom: 10px;
+  font-family: var(--font-body);
+  font-size: 11px;
+  color: var(--muted);
+  opacity: 0.55;
+  letter-spacing: 0.02em;
+  z-index: 20;
+  pointer-events: none;
 }
 
 </style>
@@ -815,7 +768,7 @@ button:focus-visible,
   <!-- SIDEBAR -->
   <aside class="sidebar">
     <div class="sidebar-logo">
-      <h1>GitHub<br>Masterclass</h1>
+      <h1>GitHub<br>Foundations</h1>
       <span>Quiz-Based Course</span>
     </div>
     <div class="sidebar-progress">
@@ -835,7 +788,7 @@ button:focus-visible,
     <div id="screen-welcome" class="screen">
       <div class="welcome-badge">Beginner Friendly</div>
       <h1>Learn GitHub Foundations from Scratch</h1>
-      <p>You have an account but you have been uploading blindly. This course changes that. Four modules, plain English, and a quiz after each one so you actually know you understand it.</p>
+      <p>No coding background needed. Four short modules in plain English, each with a quiz at the end, so you finish knowing the material rather than just having scrolled past it.</p>
       <div class="module-preview-grid" id="preview-grid"></div>
       <button class="btn-start" onclick="startCourse()">Start Module 1</button>
     </div>
@@ -864,12 +817,14 @@ button:focus-visible,
     <div id="screen-complete" class="screen hidden" style="flex-direction:column;">
       <div class="complete-trophy">🏆</div>
       <h1>Course Complete!</h1>
-      <p>You have finished all four modules. You now understand what GitHub is, how to upload your projects, how to make changes, and how to connect it to Netlify so your site updates itself automatically.</p>
+      <p>You have finished all four modules. You now understand what GitHub is, how to upload a project, how to make changes, and how to connect it to Netlify so your site updates itself automatically.</p>
       <div class="final-scores" id="final-scores"></div>
       <button class="btn-restart" onclick="restartCourse()">Start Over</button>
     </div>
 
   </main>
+
+  <div class="vt-signature">Vuja Tsoaela</div>
 </div>
 
 <script>
@@ -879,7 +834,7 @@ const MODULES = [
     id: 0,
     title: "What GitHub Is",
     shortTitle: "What is GitHub",
-    desc: "Understand what GitHub actually does and why every developer uses it, explained through everyday analogies with no jargon.",
+    desc: "Understand what GitHub actually does and why so many people use it, explained through everyday analogies with no jargon.",
     lesson: `
       <div class="lesson-section">
         <h3>Think of it like Google Drive for code</h3>
@@ -892,20 +847,20 @@ const MODULES = [
       <div class="lesson-section">
         <h3>Key words you will see everywhere</h3>
         <ul class="concept-list">
-          <li><span class="term">Repository</span> A folder for one project. Everything for your weather app lives in one repository. Called a "repo" for short.</li>
-          <li><span class="term">Commit</span> A saved snapshot of your files at a specific moment. Like pressing Save, but smarter — it records what changed and when.</li>
+          <li><span class="term">Repository</span> A folder for one project. Everything for a single app or website lives in one repository. Called a "repo" for short.</li>
+          <li><span class="term">Commit</span> A saved snapshot of your files at a specific moment. Like pressing Save, but smarter, since it also records what changed and when.</li>
           <li><span class="term">Push</span> Sending your saved commits from your computer up to GitHub online. Think of it as uploading.</li>
-          <li><span class="term">Branch</span> A separate copy of your project where you can experiment without breaking the main version. Beginners often work directly on the main branch at first because it keeps things simple, but professional developers usually create feature branches before merging changes back into main.</li>
+          <li><span class="term">Branch</span> A separate copy of your project where you can experiment without breaking the main version. Beginners often work directly on the main branch at first because it keeps things simple, but experienced developers usually create feature branches before merging changes back into main.</li>
           <li><span class="term">Main</span> The primary version of your project. When you first create a repo, all your files go here.</li>
         </ul>
       </div>
-      
+
 <div class="lesson-section">
 <h3>What modern GitHub also includes</h3>
 <p>GitHub today is much more than file storage. Modern GitHub includes automation, AI tools, project management, and cloud development environments.</p>
 
 <ul class="concept-list">
-<li><span class="term">GitHub Actions</span> Automation workflows that can test, build, and deploy your app automatically.</li>
+<li><span class="term">GitHub Actions</span> Automation workflows that can test, build, and deploy an app automatically.</li>
 <li><span class="term">Pull Requests</span> A review system where changes can be checked before being merged into the main project.</li>
 <li><span class="term">Codespaces</span> A cloud-based development environment that lets you code directly inside your browser.</li>
 <li><span class="term">Issues</span> Built-in task tracking for bugs, improvements, and project planning.</li>
@@ -914,13 +869,13 @@ const MODULES = [
 
 <div class="analogy-box">
 <div class="analogy-label">Important</div>
-<p>GitHub started as a place to store code, but in 2026 it has evolved into a full software development platform used for collaboration, automation, deployment, and AI-assisted development.</p>
+<p>GitHub started as a place to store code, but in 2026 it has grown into a full software development platform used for collaboration, automation, deployment, and AI-assisted development.</p>
 </div>
 </div>
 <div class="lesson-section">
         <h3>Why do people use it?</h3>
-        <p>Three main reasons. First, it is a backup. If your computer dies, your code is safe online. Second, it tracks every change so you can undo mistakes. Third, it connects to tools like Netlify so your website updates automatically every time you change your code.</p>
-        <p>That last one is the most powerful part. You change a file, push it to GitHub, and your live website updates itself. No dragging and dropping files manually every time.</p>
+        <p>Three main reasons. First, it is a backup. If your computer dies, your code is safe online. Second, it tracks every change so you can undo mistakes. Third, it connects to tools like Netlify so a website can update automatically every time the code changes.</p>
+        <p>That last one is the most powerful part. You change a file, push it to GitHub, and the live website updates itself. No dragging and dropping files manually every time.</p>
       </div>
     `,
     questions: [
@@ -944,9 +899,9 @@ const MODULES = [
       },
       {
         q: "What is the main benefit of connecting GitHub to Netlify?",
-        options: ["It makes your website load faster", "It gives your site a better domain name", "Your live website updates automatically every time you change your code on GitHub", "It protects your site with a password"],
+        options: ["It makes your website load faster", "It gives your site a better domain name", "The live website updates automatically every time the code changes on GitHub", "It protects your site with a password"],
         answer: 2,
-        feedback: "Correct. This is the real power. Change code, push to GitHub, and your live Netlify site updates itself without you doing anything else."
+        feedback: "Correct. This is the real power. Change code, push to GitHub, and the live Netlify site updates itself without any extra steps."
       },
       {
         q: "What is the 'main' branch?",
@@ -960,14 +915,14 @@ const MODULES = [
     id: 1,
     title: "Uploading Your First Project",
     shortTitle: "First Upload",
-    desc: "Create a repository on GitHub and upload your weather app HTML file, step by step, with nothing assumed.",
+    desc: "Create a repository on GitHub and upload a project file, step by step, with nothing assumed.",
     lesson: `
       <div class="lesson-section">
         <h3>The two ways to upload to GitHub</h3>
-        <p>There is the command line way (typing commands) and the website way (clicking buttons on github.com). This module uses the website way. No installation, no commands, just your browser.</p>
+        <p>There is the command line way (typing commands) and the website way (clicking buttons on github.com). This module uses the website way. No installation, no commands, just a browser.</p>
         <div class="analogy-box">
           <div class="analogy-label">Analogy</div>
-          <p>Creating a repo and uploading files on GitHub is like creating a new folder on Google Drive and dragging files into it, except GitHub also tracks every change you ever make to those files forever.</p>
+          <p>Creating a repo and uploading files on GitHub is like creating a new folder on Google Drive and dragging files into it, except GitHub also tracks every change ever made to those files, forever.</p>
         </div>
       </div>
       <div class="lesson-section">
@@ -975,8 +930,8 @@ const MODULES = [
         <ol class="step-list">
           <li><p>Go to <strong>github.com</strong> and sign in to your account.</p></li>
           <li><p>Click the green <strong>New</strong> button on the left side of your dashboard, or click the + icon at the top right and choose <strong>New repository</strong>.</p></li>
-          <li><p>Give your repository a name. For your weather app, type something like <strong>weather-app</strong>. No spaces allowed — use hyphens instead.</p></li>
-          <li><p>Set it to <strong>Public</strong> if you are learning or building portfolio projects because it makes setup simpler and easier to troubleshoot. Modern Netlify free plans can also connect to Private GitHub repositories, but Public repositories are usually easier for beginners.</p></li>
+          <li><p>Give your repository a name, for example <strong>my-first-app</strong>. No spaces allowed, use hyphens instead.</p></li>
+          <li><p>Set it to <strong>Public</strong> if you are learning or building portfolio projects, since it makes setup simpler and easier to troubleshoot. Modern Netlify free plans can also connect to private GitHub repositories, but public repositories are usually easier for beginners.</p></li>
           <li><p>Tick the box that says <strong>Add a README file</strong>. This just creates a starting file so the repo is not empty.</p></li>
           <li><p>Click the green <strong>Create repository</strong> button.</p></li>
         </ol>
@@ -985,14 +940,14 @@ const MODULES = [
         <h3>Step by step: Upload your file</h3>
         <ol class="step-list">
           <li><p>Inside your new repo, click <strong>Add file</strong> then choose <strong>Upload files</strong>.</p></li>
-          <li><p>Drag your <strong>weather-app.html</strong> file into the upload area, or click to browse and select it.</p></li>
-          <li><p>Scroll down and you will see a section called <strong>Commit changes</strong>. In the first text box, type a short description like: <em>Add weather app file</em></p><p class="step-note">This message is just a note to yourself about what this upload contained. Keep it short and descriptive.</p></li>
+          <li><p>Drag your project file into the upload area, or click to browse and select it.</p></li>
+          <li><p>Scroll down and you will see a section called <strong>Commit changes</strong>. In the first text box, type a short description like: <em>Add first version of the app</em></p><p class="step-note">This message is just a note to yourself about what this upload contained. Keep it short and descriptive.</p></li>
           <li><p>Click <strong>Commit changes</strong>. Your file is now on GitHub.</p></li>
         </ol>
       </div>
       <div class="lesson-section">
         <h3>What you just did</h3>
-        <p>You created a repository, uploaded a file, and made your first commit. GitHub has now saved that file and recorded the exact moment you added it. Every future change will stack on top of this first commit, building a full history.</p>
+        <p>You created a repository, uploaded a file, and made your first commit. GitHub has now saved that file and recorded the exact moment it was added. Every future change will stack on top of this first commit, building a full history.</p>
       </div>
     `,
     questions: [
@@ -1000,19 +955,19 @@ const MODULES = [
         q: "When naming a GitHub repository, spaces are allowed in the name.",
         options: ["True", "False"],
         answer: 1,
-        feedback: "False. GitHub does not allow spaces in repository names. Use hyphens instead, like 'weather-app' not 'weather app'."
+        feedback: "False. GitHub does not allow spaces in repository names. Use hyphens instead, like 'my-first-app' not 'my first app'."
       },
       {
         q: "Why should you set your repository to Public (not Private) when using free Netlify?",
         options: ["Public repos load faster", "Public repos are easier to connect and troubleshoot for beginners", "Private repos cost extra on GitHub", "Public repos get more storage space"],
         answer: 1,
-        feedback: "Correct. Modern Netlify free plans can connect to both Public and Private GitHub repositories, but Public repos are usually easier for beginners to troubleshoot and share."
+        feedback: "Correct. Modern Netlify free plans can connect to both public and private GitHub repositories, but public repos are usually easier for beginners to troubleshoot and share."
       },
       {
         q: "What is the commit message for?",
         options: ["It is the name of your repository", "It is a short note describing what changed in this save", "It is the URL of your live website", "It is required to unlock the upload feature"],
         answer: 1,
-        feedback: "Correct. The commit message is just a note to your future self. Something like 'Fix GPS bug' or 'Update weather layout' so you know what each save contained."
+        feedback: "Correct. The commit message is just a note to your future self, something like 'Fix layout bug' or 'Update homepage text' so you know what each save contained."
       },
       {
         q: "After uploading a file and clicking 'Commit changes', where is your file saved?",
@@ -1032,11 +987,11 @@ const MODULES = [
     id: 2,
     title: "Making Changes and Updating",
     shortTitle: "Making Changes",
-    desc: "Learn how to edit your project files and push updates to GitHub so your history stays clean and accurate.",
+    desc: "Learn how to edit project files and push updates to GitHub so the history stays clean and accurate.",
     lesson: `
       <div class="lesson-section">
         <h3>The update cycle</h3>
-        <p>Every time you want to update your project, you follow the same pattern. Edit your file on your computer, then tell GitHub about the change. That is the whole cycle. It becomes second nature very quickly.</p>
+        <p>Every time you want to update a project, the pattern is the same. Edit the file, then tell GitHub about the change. That is the whole cycle, and it becomes second nature very quickly.</p>
         <div class="analogy-box">
           <div class="analogy-label">Analogy</div>
           <p>Think of it like submitting updated versions of a document to a filing system. Each submission gets a date stamp and a note about what changed. You can always pull out an older version if you need it.</p>
@@ -1046,10 +1001,10 @@ const MODULES = [
         <h3>Editing directly on GitHub (easiest way)</h3>
         <p>For small changes to a single file, you can edit directly on the GitHub website without touching your computer's file system at all.</p>
         <ol class="step-list">
-          <li><p>Go to your repository on github.com and click on the file you want to edit, for example <strong>weather-app.html</strong>.</p></li>
+          <li><p>Go to your repository on github.com and click on the file you want to edit.</p></li>
           <li><p>Click the <strong>pencil icon</strong> on the right side of the page. This opens the file in an editor right in your browser.</p></li>
           <li><p>Make your changes to the code.</p></li>
-          <li><p>Click <strong>Commit changes</strong> at the top right. Write a short message describing what you changed, like <em>Fix temperature display</em>.</p></li>
+          <li><p>Click <strong>Commit changes</strong> at the top right. Write a short message describing what you changed, like <em>Fix header spacing</em>.</p></li>
           <li><p>Click <strong>Commit changes</strong> again in the pop-up. Done. GitHub saves this as a new commit stacked on top of your history.</p></li>
         </ol>
       </div>
@@ -1063,12 +1018,12 @@ const MODULES = [
         </ol>
         <div class="analogy-box">
           <div class="analogy-label">Important</div>
-          <p>The filename must match exactly. If your original file was called weather-app.html and you upload weather-app-v2.html, GitHub treats it as a brand new file. Keep the name the same.</p>
+          <p>The filename must match exactly. If the original file was called app.html and a new version is uploaded as app-v2.html, GitHub treats it as a brand new file. Keep the name the same.</p>
         </div>
       </div>
       <div class="lesson-section">
         <h3>Viewing your commit history</h3>
-        <p>Click <strong>Commits</strong> in your repository (shown as a clock icon or the number of commits near the top of your repo). You will see every commit ever made, who made it, when, and what message they left. This is your full project history.</p>
+        <p>Click <strong>Commits</strong> in your repository (shown as a clock icon or the number of commits near the top of your repo). You will see every commit ever made, who made it, when, and what message they left. This is the full project history.</p>
       </div>
     `,
     questions: [
@@ -1079,8 +1034,8 @@ const MODULES = [
         feedback: "Correct. The pencil icon opens the file editor right in your browser. No need to download, edit, and re-upload for small changes."
       },
       {
-        q: "You want to replace your weather-app.html with a newer version. What filename should the new file have?",
-        options: ["weather-app-new.html", "weather-app-v2.html", "weather-app.html — exactly the same as the original", "Any name you like"],
+        q: "You want to replace app.html with a newer version. What filename should the new file have?",
+        options: ["app-new.html", "app-v2.html", "app.html, exactly the same as the original", "Any name you like"],
         answer: 2,
         feedback: "Correct. The filename must be identical. GitHub uses the filename to know it is an update to the existing file, not a separate new one."
       },
@@ -1088,19 +1043,19 @@ const MODULES = [
         q: "Where can you see the full history of every change ever made to your repo?",
         options: ["In the Settings tab", "In the Commits section of your repository", "In your GitHub profile page", "In the README file"],
         answer: 1,
-        feedback: "Correct. The Commits section shows every save ever made, with dates, messages, and what changed. Your full project timeline lives there."
+        feedback: "Correct. The Commits section shows every save ever made, with dates, messages, and what changed. The full project timeline lives there."
       },
       {
         q: "What is the correct order of the update cycle?",
-        options: ["Commit first, then edit the file", "Edit your file, then commit the change to GitHub", "Push first, then write a commit message", "Create a new repo every time you make a change"],
+        options: ["Commit first, then edit the file", "Edit the file, then commit the change to GitHub", "Push first, then write a commit message", "Create a new repo every time you make a change"],
         answer: 1,
-        feedback: "Correct. Edit first, commit second. Always. You cannot commit nothing — there needs to be a change to save."
+        feedback: "Correct. Edit first, commit second, always. There needs to be a change before you can commit anything."
       },
       {
-        q: "Your commit message says 'Updated stuff'. Is this a good commit message?",
-        options: ["Yes, any message works fine", "No, commit messages should describe specifically what changed so you can understand your history later"],
+        q: "A commit message says 'Updated stuff'. Is this a good commit message?",
+        options: ["Yes, any message works fine", "No, commit messages should describe specifically what changed so the history stays understandable later"],
         answer: 1,
-        feedback: "Correct. Vague messages make your history useless. Something like 'Fix UV index null error at night' tells you exactly what that commit did when you look back in six months."
+        feedback: "Correct. Vague messages make history hard to use. Something like 'Fix null error on the results page' tells you exactly what that commit did when you look back in six months."
       }
     ]
   },
@@ -1108,42 +1063,42 @@ const MODULES = [
     id: 3,
     title: "GitHub to Netlify Auto-Deploy",
     shortTitle: "Auto-Deploy",
-    desc: "Connect your GitHub repo to Netlify so every time you push a change, your live website updates itself automatically.",
+    desc: "Connect a GitHub repo to Netlify so every push updates the live website automatically.",
     lesson: `
       <div class="lesson-section">
         <h3>What auto-deploy means</h3>
-        <p>Right now you drag and drop a file to Netlify manually every time you make a change. Auto-deploy removes that step entirely. You connect GitHub to Netlify once, and from that point on, every time you commit a change to GitHub, Netlify detects it and rebuilds your live site automatically. No manual upload ever again.</p>
+        <p>Without auto-deploy, you drag and drop a file to Netlify manually every time you make a change. Auto-deploy removes that step entirely. Connect GitHub to Netlify once, and from that point on, every commit to GitHub is detected by Netlify, which rebuilds the live site automatically. No manual upload, ever again.</p>
         <div class="analogy-box">
           <div class="analogy-label">Analogy</div>
-          <p>Think of Netlify as a printer that watches a specific Google Drive folder. Every time you update a document in that folder, the printer automatically prints the latest version. You never have to press print manually again.</p>
+          <p>Think of Netlify as a printer that watches a specific Google Drive folder. Every time a document in that folder is updated, the printer automatically prints the latest version. Nobody has to press print manually again.</p>
         </div>
       </div>
       <div class="lesson-section">
         <h3>Step by step: Connect GitHub to Netlify</h3>
         <ol class="step-list">
-          <li><p>Go to <strong>netlify.com</strong> and sign in to your account.</p></li>
+          <li><p>Go to <strong>netlify.com</strong> and sign in.</p></li>
           <li><p>Click <strong>Add new site</strong> then choose <strong>Import an existing project</strong>.</p></li>
-          <li><p>Click <strong>GitHub</strong> as your source. Netlify will ask permission to access your GitHub account. Click <strong>Authorize Netlify</strong>.</p></li>
-          <li><p>A list of your GitHub repositories will appear. Click on <strong>weather-app</strong> (or whatever you named your repo).</p></li>
-          <li><p>Netlify will show deployment settings. For a plain HTML file you do not need to change anything. Leave all settings as they are.</p></li>
-          <li><p>Click <strong>Deploy weather-app</strong> (the button uses your repo name). Netlify will build and deploy your site. This takes about 30 seconds.</p></li>
-          <li><p>Once deployed, Netlify gives you a new URL. Open it and your weather app is live.</p></li>
+          <li><p>Click <strong>GitHub</strong> as the source. Netlify will ask permission to access your GitHub account. Click <strong>Authorize Netlify</strong>.</p></li>
+          <li><p>A list of your GitHub repositories will appear. Click on the repo you want to deploy.</p></li>
+          <li><p>Netlify will show deployment settings. For a plain HTML file, nothing needs to change. Leave all settings as they are.</p></li>
+          <li><p>Click <strong>Deploy site</strong> (the button uses your repo name). Netlify will build and deploy the site. This takes about 30 seconds.</p></li>
+          <li><p>Once deployed, Netlify gives you a new URL. Open it and the site is live.</p></li>
         </ol>
       </div>
       <div class="lesson-section">
         <h3>Testing the auto-deploy</h3>
         <p>Now test that it actually works automatically:</p>
         <ol class="step-list">
-          <li><p>Go to your repo on GitHub and click on <strong>weather-app.html</strong>.</p></li>
+          <li><p>Go to the repo on GitHub and open the main HTML file.</p></li>
           <li><p>Click the pencil icon to edit it.</p></li>
-          <li><p>Make a tiny change — for example find the page title tag and change the text inside it.</p></li>
+          <li><p>Make a tiny change, for example find the page title tag and change the text inside it.</p></li>
           <li><p>Commit the change with any message.</p></li>
-          <li><p>Go back to Netlify. Within about 30 seconds you will see a new deployment appear automatically under <strong>Production deploys</strong>. Netlify detected your GitHub commit and rebuilt the site by itself.</p></li>
+          <li><p>Go back to Netlify. Within about 30 seconds a new deployment will appear automatically under <strong>Production deploys</strong>. Netlify detected the GitHub commit and rebuilt the site on its own.</p></li>
         </ol>
       </div>
       <div class="lesson-section">
-        <h3>Your workflow from now on</h3>
-        <p>The cycle is now: edit your file, commit to GitHub, done. Your live site updates on its own. You never need to manually upload to Netlify again. Every commit is a new version. Every version is tracked. Every deploy is automatic.</p>
+        <h3>The workflow from here on</h3>
+        <p>The cycle is now: edit the file, commit to GitHub, done. The live site updates on its own. There is no need to manually upload to Netlify again. Every commit is a new version, every version is tracked, and every deploy is automatic.</p>
 
 <div class="lesson-section">
 <h3>Web App vs Progressive Web App (PWA)</h3>
@@ -1160,37 +1115,37 @@ const MODULES = [
 <ul class="concept-list">
 <li><span class="term">manifest.json</span> Defines app name, icons, colors, and install behavior.</li>
 <li><span class="term">Service Worker</span> Handles offline caching and background updates.</li>
-<li><span class="term">Icons</span> Required for proper install experience on phones and desktops.</li>
+<li><span class="term">Icons</span> Required for a proper install experience on phones and desktops.</li>
 </ul>
 
 <div class="analogy-box">
 <div class="analogy-label">Simple explanation</div>
-<p>A responsive web app behaves like a good website. A PWA behaves more like a lightweight installable app.</p>
+<p>A responsive web app behaves like a good website. A PWA behaves more like a lightweight, installable app.</p>
 </div>
 </div>
 
         <div class="analogy-box">
           <div class="analogy-label">The full picture</div>
-          <p>Your computer is where you work. GitHub is where you save and track everything. Netlify is what shows your work to the world. They are three separate things working together as one seamless pipeline.</p>
+          <p>Your computer is where you work. GitHub is where you save and track everything. Netlify is what shows your work to the world. Three separate things, working together as one seamless pipeline.</p>
         </div>
       </div>
     `,
     questions: [
       {
-        q: "After connecting GitHub to Netlify, what happens when you commit a change to GitHub?",
-        options: ["Nothing — you still need to drag and drop the file to Netlify manually", "Netlify detects the commit and automatically rebuilds and redeploys your live site", "You need to email Netlify to trigger a redeploy", "GitHub uploads the file to Netlify for you"],
+        q: "After connecting GitHub to Netlify, what happens when a change is committed to GitHub?",
+        options: ["Nothing, the file still needs to be dragged and dropped to Netlify manually", "Netlify detects the commit and automatically rebuilds and redeploys the live site", "Netlify needs to be emailed to trigger a redeploy", "GitHub uploads the file to Netlify separately"],
         answer: 1,
         feedback: "Correct. That is the whole point. One commit to GitHub triggers an automatic redeploy on Netlify. The pipeline runs itself."
       },
       {
-        q: "When connecting Netlify to GitHub for a plain HTML file, what deployment settings do you need to change?",
-        options: ["You need to set the build command and output directory", "You need to configure environment variables", "Nothing — leave all settings as they are for a plain HTML file", "You need to specify the Node.js version"],
+        q: "When connecting Netlify to GitHub for a plain HTML file, what deployment settings need to change?",
+        options: ["The build command and output directory need to be set", "Environment variables need to be configured", "Nothing, leave all settings as they are for a plain HTML file", "The Node.js version needs to be specified"],
         answer: 2,
-        feedback: "Correct. Plain HTML files need no build step. Netlify understands them out of the box. Just deploy without changing anything."
+        feedback: "Correct. Plain HTML files need no build step. Netlify understands them out of the box, so it is safe to deploy without changing anything."
       },
       {
-        q: "Where on Netlify can you see each automatic deployment that was triggered?",
-        options: ["In the Domain management section", "Under Production deploys in your site dashboard", "In your GitHub repo's Actions tab", "In the Netlify analytics panel"],
+        q: "Where on Netlify can each automatic deployment be seen?",
+        options: ["In the Domain management section", "Under Production deploys in the site dashboard", "In the GitHub repo's Actions tab", "In the Netlify analytics panel"],
         answer: 1,
         feedback: "Correct. Production deploys shows every deployment ever triggered, whether manual or automatic from a GitHub commit, with timestamps and status."
       },
@@ -1201,10 +1156,10 @@ const MODULES = [
         feedback: "Correct. Computer to work, GitHub to save and track, Netlify to publish. Three separate tools, one seamless pipeline."
       },
       {
-        q: "You make a change to your HTML file and commit it to GitHub. How long does it typically take for Netlify to redeploy your live site?",
-        options: ["Instantly — it is immediate", "About 30 seconds", "About 10 minutes", "24 hours"],
+        q: "A change is committed to GitHub. How long does it typically take for Netlify to redeploy the live site?",
+        options: ["Instantly, it is immediate", "About 30 seconds", "About 10 minutes", "24 hours"],
         answer: 1,
-        feedback: "Correct. Netlify typically detects and deploys GitHub commits within 30 seconds for simple HTML sites. For larger projects with build steps it can take a few minutes."
+        feedback: "Correct. Netlify typically detects and deploys GitHub commits within about 30 seconds for simple HTML sites. Larger projects with build steps can take a few minutes."
       }
     ]
   }
@@ -1237,9 +1192,9 @@ function buildNav() {
       } else {
         statusClass = 'failed';
         badge = '✗';
-        statusText = `${result.correct}/${result.total} — Retry`;
+        statusText = `${result.correct}/${result.total}, Retry`;
       }
-    } else if (i === currentModule && document.getElementById('screen-module').classList.contains('screen') && !document.getElementById('screen-module').classList.contains('hidden')) {
+    } else if (i === currentModule && !document.getElementById('screen-module').classList.contains('hidden')) {
       statusClass = 'active';
       statusText = 'In progress';
     }
@@ -1487,26 +1442,6 @@ if (document.readyState === 'loading') {
 } else {
   initApp();
 }
-</script>
-
-<script>
-window.addEventListener('beforeunload', () => {
-  localStorage.setItem('githubCourseProgress', JSON.stringify({
-    currentModule,
-    moduleResults
-  }));
-});
-
-window.addEventListener('load', () => {
-  const saved = localStorage.getItem('githubCourseProgress');
-  if(saved){
-    try {
-      const parsed = JSON.parse(saved);
-      if(parsed.moduleResults) moduleResults = parsed.moduleResults;
-      if(typeof parsed.currentModule === 'number') currentModule = parsed.currentModule;
-    } catch(e){}
-  }
-});
 </script>
 
 </body>
